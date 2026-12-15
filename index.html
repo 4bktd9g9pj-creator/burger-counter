@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Бургеры">
+<meta name="theme-color" content="#ff6a00">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>🍔 БУРГЕРЫ БЛЯТЬ 67</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #ffb347 0%, #ff7a00 45%, #ff4500 100%);
+    background-attachment: fixed;
+    color: #3a1f00;
+    min-height: 100vh;
+    padding: 14px;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+  }
+  body.shake { animation: screenShake 0.4s; }
+  @keyframes screenShake {
+    0%, 100% { transform: translate(0,0) rotate(0); }
+    20% { transform: translate(-8px, 6px) rotate(-1deg); }
+    40% { transform: translate(8px, -6px) rotate(1deg); }
+    60% { transform: translate(-5px, 4px) rotate(-0.5deg); }
+    80% { transform: translate(5px, -4px) rotate(0.5deg); }
+  }
+  body.megaShake { animation: megaShake 0.7s; }
+  @keyframes megaShake {
+    0%, 100% { transform: translate(0,0) rotate(0); }
+    15% { transform: translate(-14px, 10px) rotate(-2deg); }
+    30% { transform: translate(14px, -10px) rotate(2deg); }
+    45% { transform: translate(-10px, 8px) rotate(-1.5deg); }
+    60% { transform: translate(10px, -8px) rotate(1.5deg); }
+    80% { transform: translate(-4px, 3px) rotate(-0.5deg); }
+  }
+
+  .bg-burger {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .bg-burger .emoji {
+    font-size: 90vmin; line-height: 1; opacity: 0.13; transform: rotate(-8deg);
+    animation: floatBg 8s ease-in-out infinite;
+    filter: drop-shadow(0 0 40px #ff2d7a);
+  }
+  .bg-burger .num67 {
+    position: absolute; font-size: 45vmin; font-weight: 900;
+    color: #ff2d7a; opacity: 0.28; transform: rotate(-8deg);
+    text-shadow: 0 0 40px #ff2d7a, 0 0 90px #ff2d7a;
+    letter-spacing: -4vmin; animation: floatBg 8s ease-in-out infinite reverse;
+    user-select: none;
+  }
+  @keyframes floatBg {
+    0%, 100% { transform: rotate(-8deg) translateY(0) scale(1); }
+    50% { transform: rotate(-8deg) translateY(-20px) scale(1.03); }
+  }
+
+  .app { max-width: 720px; margin: 0 auto; position: relative; z-index: 5; }
+  h1 {
+    text-align: center; font-size: 1.3rem; color: #fff; margin-bottom: 14px; font-weight: 900;
+    text-shadow: 0 2px 0 #ff2d7a, 0 4px 14px rgba(0,0,0,.25);
+    line-height: 1.2;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px; padding: 16px; margin-bottom: 14px;
+    border: 3px solid #fff;
+    box-shadow: 0 8px 30px rgba(255,45,122,.25);
+    position: relative; z-index: 5;
+  }
+  .card h2 {
+    font-size: 1.05rem; color: #ff4500; margin-bottom: 12px;
+    font-weight: 900; text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .counter { text-align: center; padding: 6px 0; }
+  .counter .big {
+    font-size: 5rem; font-weight: 900; color: #ff2d7a; line-height: 1;
+    text-shadow: 4px 4px 0 #ffd000, 6px 6px 0 #ff6a00;
+  }
+  .counter .lbl { font-size: .85rem; color: #b05000; margin-top: 6px; font-weight: 700; }
+
+  .burger-row {
+    display: flex; justify-content: center; flex-wrap: wrap;
+    gap: 2px; margin: 12px 0; min-height: 40px; font-size: 2rem;
+  }
+  .burger-row .placeholder { font-size: .85rem; color: #d0a080; align-self: center; }
+
+  .combo { text-align: center; margin: 8px 0 0; min-height: 0; overflow: hidden; transition: all 0.2s; }
+  .combo.show { min-height: 40px; }
+  .combo .val {
+    display: inline-block; font-size: 1.3rem; font-weight: 900;
+    color: #ff2d7a; background: #fff; padding: 6px 16px;
+    border-radius: 20px; border: 3px solid #ffd000;
+    text-shadow: 2px 2px 0 #ffd000;
+  }
+
+  .tap-zone { display: flex; flex-direction: column; align-items: center; padding: 8px 0; }
+  .tap-hint {
+    font-size: .8rem; font-weight: 900; color: #ff2d7a;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    margin-bottom: 10px; text-align: center;
+  }
+  .tap-btn {
+    position: relative; width: 180px; height: 180px;
+    border-radius: 50%; border: 6px solid #fff;
+    background: radial-gradient(circle at 30% 25%, #ffe066 0%, #ff8a00 45%, #ff2d7a 100%);
+    box-shadow: 0 12px 0 #a8003c, 0 18px 40px rgba(255,45,122,.5);
+    cursor: pointer;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    -webkit-user-select: none; user-select: none;
+    touch-action: manipulation;
+    z-index: 20;
+  }
+  .tap-btn:active { transform: translateY(8px) scale(0.96); }
+  .tap-btn.tapped { animation: tapBounce 0.28s ease-out; }
+  @keyframes tapBounce {
+    0% { transform: scale(1); }
+    30% { transform: scale(0.9) rotate(-3deg); }
+    60% { transform: scale(1.05) rotate(3deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .tap-emoji { font-size: 4.2rem; line-height: 1; pointer-events: none; }
+  .tap-plus {
+    position: absolute; bottom: 16px;
+    font-size: 1.05rem; font-weight: 900; color: #fff;
+    text-shadow: 0 2px 0 #a8003c; pointer-events: none;
+  }
+  .tap-ring {
+    position: absolute; left: 50%; top: 50%;
+    width: 180px; height: 180px; border-radius: 50%;
+    border: 5px solid #fff;
+    transform: translate(-50%, -50%) scale(0.8);
+    pointer-events: none; opacity: 0;
+  }
+  .tap-ring.go { animation: ringWave 0.6s ease-out forwards; }
+  @keyframes ringWave {
+    0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.9; }
+    100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+  }
+  .tap-plus-pop {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.5rem; font-weight: 900; color: #fff;
+    text-shadow: 0 2px 0 #ff2d7a;
+    pointer-events: none;
+    animation: plusPop 0.8s ease-out forwards;
+    z-index: 10;
+  }
+  @keyframes plusPop {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    25% { transform: translate(-50%, -120%) scale(1.4); opacity: 1; }
+    100% { transform: translate(-50%, -220%) scale(0.9); opacity: 0; }
+  }
+  .tap-minus {
+    margin-top: 18px; padding: 10px 22px;
+    border-radius: 14px; border: none;
+    background: linear-gradient(180deg, #ffd000 0%, #ffa000 100%);
+    color: #6a2800; font-weight: 900; font-size: .85rem;
+    cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+    position: relative; z-index: 20;
+  }
+
+  .goal-box {
+    display: flex; gap: 8px; align-items: center;
+    margin-top: 14px; padding-top: 12px; border-top: 2px dashed #ffd0a0;
+  }
+  .goal-box label { font-size: .85rem; color: #ff4500; font-weight: 800; }
+  .goal-box input {
+    width: 70px; padding: 8px 10px; border-radius: 10px;
+    border: 2px solid #ffd0a0; background: #fffaf3;
+    font-size: .95rem; text-align: center; font-weight: 700;
+  }
+  .goal-box .ok { margin-left: auto; font-size: .85rem; color: #ff2d7a; font-weight: 800; }
+
+  .fatness {
+    padding: 14px;
+    background: linear-gradient(135deg, #fff2e0 0%, #ffe0f0 100%);
+    border-radius: 14px; text-align: center; border: 2px solid #ffd0a0;
+  }
+  .fatness .val { font-size: 1.7rem; font-weight: 900; color: #ff2d7a; }
+  .fatness .lbl {
+    font-size: .8rem; color: #b05000; margin-top: 4px;
+    font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px;
+  }
+
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cal-header button {
+    background: linear-gradient(180deg, #ff6a00, #ff2d7a);
+    border: none; width: 38px; height: 38px;
+    border-radius: 50%; font-size: 1.2rem; color: #fff;
+    cursor: pointer; font-weight: 900;
+  }
+  .cal-title { font-weight: 900; font-size: 1.05rem; color: #ff4500; text-transform: uppercase; }
+  .weekdays, .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .weekdays div { font-size: .75rem; color: #ff4500; padding: 4px 0; font-weight: 900; }
+  .day {
+    aspect-ratio: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    border-radius: 12px; font-size: .82rem; font-weight: 700;
+    cursor: pointer; user-select: none; color: #4a3520;
+    border: 2px solid transparent;
+  }
+  .day.other-month { color: #d4b49a; }
+  .day.today { border: 3px solid #ff2d7a; }
+  .day .cnt { font-size: .72rem; font-weight: 900; color: #ff2d7a; margin-top: 1px; }
+  .day.has-burgers { background: #ffe0c2; }
+  .day.many { background: linear-gradient(135deg, #ff6a00, #ff2d7a); color: #fff; }
+  .day.many .cnt { color: #ffd000; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat {
+    background: linear-gradient(135deg, #fff2e0 0%, #ffe0f0 100%);
+    border-radius: 14px; padding: 14px; text-align: center;
+    border: 2px solid #ffd0a0;
+  }
+  .stat .val { font-size: 1.5rem; font-weight: 900; color: #ff2d7a; }
+  .stat .lbl { font-size: .78rem; color: #ff4500; margin-top: 2px; font-weight: 700; }
+
+  .achievements { display: flex; flex-direction: column; gap: 10px; }
+  .ach {
+    padding: 12px 14px; border-radius: 12px;
+    background: #fff2e0; border: 2px solid #ffd0a0;
+    font-size: .88rem; font-weight: 700; color: #b05000;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ach.unlocked {
+    background: linear-gradient(135deg, #ffd000 0%, #ff6a00 100%);
+    color: #fff; border-color: #ff2d7a;
+  }
+  .ach .icon { font-size: 1.4rem; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 30px;
+    transform: translateX(-50%) translateY(160px);
+    background: linear-gradient(135deg, #ff2d7a, #ff6a00);
+    color: #fff; padding: 16px 22px; border-radius: 16px;
+    font-weight: 900; font-size: 1rem;
+    transition: transform .4s cubic-bezier(.2,1.6,.4,1);
+    z-index: 100; max-width: 92%; text-align: center;
+    border: 3px solid #ffd000;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .spark {
+    position: fixed; font-size: 2rem; pointer-events: none; z-index: 99;
+    animation: sparkFly 1s ease-out forwards;
+  }
+  @keyframes sparkFly {
+    0% { transform: translate(0,0) scale(0.5); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1.4) rotate(720deg); opacity: 0; }
+  }
+  .confetti {
+    position: fixed; width: 10px; height: 10px;
+    pointer-events: none; z-index: 98; border-radius: 2px;
+    animation: confettiFall 2.5s ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--cx), var(--cy)) rotate(var(--cr)); opacity: 0; }
+  }
+  .flash-text {
+    position: fixed; left: 50%; top: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-size: 3.6rem; font-weight: 900; color: #fff;
+    text-shadow: 0 0 40px #ff2d7a, 4px 4px 0 #ff2d7a, -4px -4px 0 #ff2d7a;
+    z-index: 150; pointer-events: none; white-space: nowrap;
+    animation: flashText 1.2s ease-out forwards; text-align: center;
+  }
+  @keyframes flashText {
+    0% { transform: translate(-50%, -50%) scale(0) rotate(-20deg); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.3) rotate(5deg); opacity: 1; }
+    80% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+  }
+  .screen-flash {
+    position: fixed; inset: 0; background: #fff;
+    opacity: 0; pointer-events: none; z-index: 97;
+  }
+  .screen-flash.flash { animation: screenFlash 0.5s; }
+  @keyframes screenFlash {
+    0% { opacity: 0.8; }
+    100% { opacity: 0; }
+  }
+
+  .install-btn {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; width: 100%; padding: 16px; margin-bottom: 14px;
+    border-radius: 18px; border: 3px solid #fff;
+    background: linear-gradient(135deg, #ffd000 0%, #ff8a00 100%);
+    color: #3a1f00; font-weight: 900; font-size: .95rem;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #a06a00;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    position: relative; z-index: 5;
+  }
+  .install-btn.hidden { display: none; }
+  .install-btn .plus {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 7px;
+    background: #ff2d7a; color: #fff; font-size: 1.1rem; font-weight: 900;
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.7);
+    display: none; align-items: center; justify-content: center;
+    z-index: 200; padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 20px; padding: 20px;
+    max-width: 400px; width: 100%;
+    border: 3px solid #ff2d7a;
+  }
+  .modal h3 {
+    color: #ff2d7a; font-size: 1.15rem; margin-bottom: 14px;
+    font-weight: 900; text-align: center; text-transform: uppercase;
+  }
+  .modal-steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .modal-step {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: .92rem; color: #3a1f00; font-weight: 600;
+  }
+  .modal-step .num {
+    flex-shrink: 0; width: 26px; height: 26px;
+    border-radius: 50%; background: #ff2d7a; color: #fff;
+    font-weight: 900; font-size: .85rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-step b { color: #ff4500; }
+  .modal-close {
+    width: 100%; padding: 12px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, #ff6a00, #ff2d7a);
+    color: #fff; font-weight: 900; font-size: .95rem;
+    cursor: pointer; text-transform: uppercase;
+  }
+
+  .footer {
+    text-align: center; padding: 14px 0 6px; font-size: .82rem;
+    color: #fff; font-weight: 700; position: relative; z-index: 2;
+  }
+  .footer b { color: #ffd000; font-weight: 900; }
+</style>
+</head>
+<body>
+
+<div class="bg-burger">
+  <span class="emoji">🍔</span>
+  <span class="num67">67</span>
+</div>
+
+<div class="screen-flash" id="screenFlash"></div>
+
+<div class="app">
+  <h1>🍔 БУРГЕРЫ БЛЯТЬ 67 🍔</h1>
+
+  <button type="button" class="install-btn" id="installBtn">
+    <span class="plus">+</span>
+    Добавить на главный экран
+  </button>
+
+  <div class="card">
+    <h2>СОЖРАНО СЕГОДНЯ, БЛЯТЬ</h2>
+    <div class="counter">
+      <div class="big" id="todayCount">0</div>
+      <div class="lbl" id="todayDate"></div>
+    </div>
+    <div class="burger-row" id="burgerRow"></div>
+    <div class="combo" id="comboBox">
+      <span class="val" id="comboVal"></span>
+    </div>
+
+    <div class="tap-zone">
+      <div class="tap-hint">ТАПАЙ БЛЯТЬ! КАЖДЫЙ ТАП = СЪЕДЕННЫЙ БУРГЕР!</div>
+      <button type="button" class="tap-btn" id="addBurger">
+        <span class="tap-emoji">🍔</span>
+        <span class="tap-plus">ЖРАТЬ +1</span>
+      </button>
+      <button type="button" class="tap-minus" id="removeBurger">−1 БЛЯДЬ НАЗАД</button>
+    </div>
+
+    <div class="goal-box">
+      <label>Цель, блядь:</label>
+      <input type="number" id="goal" min="1" max="20" value="3">
+      <span class="ok" id="goalStatus"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>ЖИРНОСТЬ ЕБАНАЯ</h2>
+    <div class="fatness">
+      <div class="val" id="fatVal">0 г</div>
+      <div class="lbl">нажрано жира за сегодня</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cal-header">
+      <button type="button" id="prev">‹</button>
+      <div class="cal-title" id="monthTitle"></div>
+      <button type="button" id="next">›</button>
+    </div>
+    <div class="weekdays">
+      <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div>
+      <div>Пт</div><div>Сб</div><div>Вс</div>
+    </div>
+    <div class="days" id="days"></div>
+  </div>
+
+  <div class="card">
+    <h2>СТАТИСТИКА НАХУЙ</h2>
+    <div class="stats">
+      <div class="stat"><div class="val" id="stWeek">0</div><div class="lbl">За неделю</div></div>
+      <div class="stat"><div class="val" id="stMonth">0</div><div class="lbl">За месяц</div></div>
+      <div class="stat"><div class="val" id="stAvg">0</div><div class="lbl">В среднем в день</div></div>
+      <div class="stat"><div class="val" id="stMax">0</div><div class="lbl">Рекорд за день</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🏆 ЦЕЛИ, БЛЯТЬ</h2>
+    <div class="achievements" id="achievements"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="installModal">
+  <div class="modal">
+    <h3>📲 Добавить на главный экран</h3>
+    <div class="modal-steps">
+      <div class="modal-step"><div class="num">1</div><div>Нажми <b>«Поделиться»</b> (квадрат со стрелкой ↑) внизу Safari</div></div>
+      <div class="modal-step"><div class="num">2</div><div>Прокрути меню вниз и выбери <b>«На экран „Домой“»</b></div></div>
+      <div class="modal-step"><div class="num">3</div><div>Назови <b>«Бургеры»</b> и нажми <b>«Добавить»</b></div></div>
+      <div class="modal-step"><div class="num">4</div><div>Готово! Иконка 🍔 появится на рабочем столе</div></div>
+    </div>
+    <button type="button" class="modal-close" id="modalClose">Понятно ✓</button>
+  </div>
+</div>
+
+<footer class="footer">
+  Создатель: <b>Лебедева</b>
+</footer>
+
+<script>
+const KEY = 'burgerCounter_v8';
+const FAT_PER_BURGER = 25;
+
+const ACHIEVEMENTS = [
+  { id: 'first',  threshold: 1,   icon: '☠️', text: 'ПЕРВЫЙ ЧИКЕНБУРГЕР, БЛЯТЬ! ☠️' },
+  { id: 'ten',    threshold: 10,  icon: '🍔', text: '10 БУРГЕРОВ, ЕБАТЬ!' },
+  { id: 'twenty', threshold: 25,  icon: '🔥', text: '25 БУРГЕРОВ — ТЫ ЕБАНУТЫЙ 🔥' },
+  { id: 'fifty',  threshold: 50,  icon: '🏆', text: '50 БУРГЕРОВ, ЛЕГЕНДА БЛЯТЬ 🏆' },
+  { id: 'hundred',threshold: 100, icon: '💀', text: '100 БУРГЕРОВ — ЖИРНЫЙ БОСС 💀' }
+];
+
+const PRAISES = ['МОЩНО, БЛЯТЬ!', 'ХУЯК!', 'ЕБАТЬ!', 'ЖРИ ДАВАЙ!', 'ПИЗДЕЦ!', 'ОГОНЬ!', 'ВАУ БЛЯТЬ!'];
+
+let state = load();
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { days: {}, goal: 3, unlocked: [], combo: 0, lastClick: 0 };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+const pad = n => String(n).padStart(2,'0');
+const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
+const diffDays = (a,b) => Math.round((b-a)/86400000);
+
+let currentMonth = new Date();
+currentMonth.setDate(1);
+
+function getCount(date) { return state.days[dateKey(date)] || 0; }
+function setCount(date, n) {
+  const key = dateKey(date);
+  if (n <= 0) delete state.days[key];
+  else state.days[key] = n;
+  save();
+}
+function getTotalAll() {
+  return Object.values(state.days).reduce((a,b) => a + b, 0);
+}
+
+function renderToday() {
+  const t = today();
+  const n = getCount(t);
+  document.getElementById('todayCount').textContent = n;
+
+  const months = ['января','февраля','марта','апреля','мая','июня',
+                  'июля','августа','сентября','октября','ноября','декабря'];
+  document.getElementById('todayDate').textContent =
+    `${t.getDate()} ${months[t.getMonth()]} ${t.getFullYear()} — жри давай`;
+
+  const row = document.getElementById('burgerRow');
+  row.innerHTML = '';
+  if (n === 0) {
+    row.innerHTML = '<span class="placeholder">Ни хуя не съедено 🍔</span>';
+  } else {
+    const show = Math.min(n, 10);
+    for (let i = 0; i < show; i++) {
+      const s = document.createElement('span');
+      s.textContent = '🍔';
+      row.appendChild(s);
+    }
+    if (n > 10) {
+      const more = document.createElement('span');
+      more.textContent = `+${n - 10}`;
+      more.style.fontSize = '.95rem';
+      more.style.alignSelf = 'center';
+      more.style.color = '#ff2d7a';
+      more.style.fontWeight = '900';
+      row.appendChild(more);
+    }
+  }
+
+  const goal = state.goal || 3;
+  const status = document.getElementById('goalStatus');
+  if (n > goal) status.textContent = `⚠️ ПРЕВЫШЕНИЕ НА ${n - goal}`;
+  else if (n === goal) status.textContent = '✅ ЦЕЛЬ, БЛЯТЬ!';
+  else status.textContent = `ещё ${goal - n}, давай`;
+  status.style.color = n > goal ? '#b34a4a' : '#ff2d7a';
+
+  document.getElementById('goal').value = goal;
+  document.getElementById('fatVal').textContent = (n * FAT_PER_BURGER) + ' г';
+}
+
+function renderAchievements() {
+  const box = document.getElementById('achievements');
+  box.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const unlocked = state.unlocked && state.unlocked.includes(a.id);
+    const el = document.createElement('div');
+    el.className = 'ach' + (unlocked ? ' unlocked' : '');
+    el.innerHTML = `<span class="icon">${a.icon}</span><span>${unlocked ? a.text : '???'} (${a.threshold})</span>`;
+    box.appendChild(el);
+  });
+}
+
+function showToast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function sparkBurst(x, y, count = 14) {
+  const emojis = ['🍔','✨','🔥','💥','⭐','🍟','😋'];
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const dist = 100 + Math.random() * 120;
+    s.style.left = x + 'px';
+    s.style.top = y + 'px';
+    s.style.fontSize = (1.5 + Math.random() * 1.2) + 'rem';
+    s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1100);
+  }
+}
+
+function confetti() {
+  const colors = ['#ff2d7a', '#ffd000', '#ff6a00', '#fff', '#00e5ff', '#a855f7'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.left = (10 + Math.random() * 80) + 'vw';
+    c.style.top = '-20px';
+    c.style.setProperty('--cx', (Math.random() * 200 - 100) + 'px');
+    c.style.setProperty('--cy', (window.innerHeight + 60) + 'px');
+    c.style.setProperty('--cr', (Math.random() * 1080) + 'deg');
+    c.style.animationDelay = (Math.random() * 0.4) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+function screenFlash() {
+  const f = document.getElementById('screenFlash');
+  f.classList.remove('flash');
+  void f.offsetWidth;
+  f.classList.add('flash');
+}
+
+function shake(mega = false) {
+  document.body.classList.remove('shake', 'megaShake');
+  void document.body.offsetWidth;
+  document.body.classList.add(mega ? 'megaShake' : 'shake');
+  setTimeout(() => document.body.classList.remove('shake', 'megaShake'), 800);
+}
+
+function flashText(text) {
+  const f = document.createElement('div');
+  f.className = 'flash-text';
+  f.textContent = text;
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 1300);
+}
+
+let audioCtx = null;
+function beep(freq = 800, dur = 0.05) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    osc.type = 'square';
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+
+function updateCombo() {
+  const now = Date.now();
+  const box = document.getElementById('comboBox');
+  const valEl = document.getElementById('comboVal');
+  if (now - state.lastClick > 2000) state.combo = 0;
+  if (state.combo >= 2) {
+    box.classList.add('show');
+    valEl.textContent = `🔥 x${state.combo} — ЕБАШЬ!`;
+  } else {
+    box.classList.remove('show');
+  }
+}
+
+let tapLock = false;
+function handleTap() {
+  if (tapLock) return;
+  tapLock = true;
+  setTimeout(() => { tapLock = false; }, 80);
+
+  const t = today();
+  const newVal = getCount(t) + 1;
+  setCount(t, newVal);
+
+  const now = Date.now();
+  if (now - state.lastClick <= 2000) state.combo = (state.combo || 0) + 1;
+  else state.combo = 1;
+  state.lastClick = now;
+  save();
+
+  const tapBtn = document.getElementById('addBurger');
+  tapBtn.classList.remove('tapped');
+  void tapBtn.offsetWidth;
+  tapBtn.classList.add('tapped');
+
+  const ring = document.createElement('div');
+  ring.className = 'tap-ring go';
+  tapBtn.appendChild(ring);
+  setTimeout(() => ring.remove(), 650);
+
+  const pop = document.createElement('div');
+  pop.className = 'tap-plus-pop';
+  pop.textContent = '+1 БУРГЕР';
+  tapBtn.appendChild(pop);
+  setTimeout(() => pop.remove(), 850);
+
+  const rect = tapBtn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  sparkBurst(cx, cy, newVal >= 10 ? 24 : 14);
+  beep(600 + Math.min(newVal, 10) * 80, 0.06);
+
+  if (newVal >= 10) {
+    shake(true);
+    screenFlash();
+    confetti();
+    flashText(newVal >= 25 ? 'ПИЗДЕЦ, БЛЯТЬ!' : PRAISES[Math.floor(Math.random() * PRAISES.length)]);
+  } else if (newVal % 5 === 0) {
+    shake(false);
+    flashText(PRAISES[Math.floor(Math.random() * PRAISES.length)]);
+    confetti();
+  }
+
+  renderToday();
+  updateCombo();
+  checkAchievements();
+}
+
+function checkAchievements() {
+  const total = getTotalAll();
+  if (!state.unlocked) state.unlocked = [];
+  let newly = null;
+  ACHIEVEMENTS.forEach(a => {
+    if (total >= a.threshold && !state.unlocked.includes(a.id)) {
+      state.unlocked.push(a.id);
+      newly = a;
+    }
+  });
+  if (newly) {
+    save();
+    showToast(newly.text);
+    confetti();
+    screenFlash();
+    shake(true);
+    flashText('ЦЕЛЬ, БЛЯТЬ!');
+  }
+  renderAchievements();
+}
+
+function renderCalendar() {
+  const year = currentMonth.getFullYear();
+  const month = currentMonth.getMonth();
+  const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь',
+                      'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  document.getElementById('monthTitle').textContent = `${monthNames[month]} ${year}`;
+
+  const first = new Date(year, month, 1);
+  const startDay = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const prevDays = new Date(year, month, 0).getDate();
+  const todayK = dateKey(today());
+
+  const container = document.getElementById('days');
+  container.innerHTML = '';
+  for (let i = startDay - 1; i >= 0; i--) {
+    container.appendChild(makeDay(new Date(year, month-1, prevDays - i), true, todayK));
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    container.appendChild(makeDay(new Date(year, month, d), false, todayK));
+  }
+  const total = startDay + daysInMonth;
+  const rest = (7 - (total % 7)) % 7;
+  for (let d = 1; d <= rest; d++) {
+    container.appendChild(makeDay(new Date(year, month+1, d), true, todayK));
+  }
+}
+
+function makeDay(date, otherMonth, todayK) {
+  const key = dateKey(date);
+  const n = getCount(date);
+  const el = document.createElement('div');
+  el.className = 'day';
+  if (otherMonth) el.classList.add('other-month');
+  if (key === todayK) el.classList.add('today');
+  if (n > 0) el.classList.add('has-burgers');
+  if (n >= (state.goal || 3) + 1) el.classList.add('many');
+  el.innerHTML = `${date.getDate()}${n > 0 ? `<span class="cnt">${n}🍔</span>` : ''}`;
+  el.addEventListener('click', () => {
+    const cur = getCount(date);
+    const val = prompt(`Сколько бургеров съедено ${date.getDate()}.${date.getMonth()+1}?`, cur);
+    if (val === null) return;
+    const num = parseInt(val);
+    if (!isNaN(num)) { setCount(date, num); renderAll(); checkAchievements(); }
+  });
+  return el;
+}
+
+document.getElementById('prev').addEventListener('click', () => {
+  currentMonth.setMonth(currentMonth.getMonth() - 1);
+  renderCalendar();
+});
+document.getElementById('next').addEventListener('click', () => {
+  currentMonth.setMonth(currentMonth.getMonth() + 1);
+  renderCalendar();
+});
+
+function renderStats() {
+  const t = today();
+  let week = 0, month = 0, max = 0, totalDays = 0, totalSum = 0;
+  Object.keys(state.days).forEach(k => {
+    const [y,m,d] = k.split('-').map(Number);
+    const dt = new Date(y, m-1, d);
+    const diff = diffDays(dt, t);
+    if (diff >= 0 && diff <= 6) week += state.days[k];
+    if (dt.getFullYear() === t.getFullYear() && dt.getMonth() === t.getMonth()) month += state.days[k];
+    if (state.days[k] > max) max = state.days[k];
+    totalSum += state.days[k];
+    totalDays++;
+  });
+  const avg = totalDays ? (totalSum / totalDays).toFixed(1) : '0';
+  document.getElementById('stWeek').textContent = week;
+  document.getElementById('stMonth').textContent = month;
+  document.getElementById('stAvg').textContent = avg;
+  document.getElementById('stMax').textContent = max;
+}
+
+function renderAll() {
+  renderToday();
+  renderCalendar();
+  renderStats();
+  renderAchievements();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+
+  const addBtn = document.getElementById('addBurger');
+  addBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    handleTap();
+  }, { passive: false });
+  addBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    handleTap();
+  });
+
+  document.getElementById('removeBurger').addEventListener('click', () => {
+    const t = today();
+    const n = getCount(t);
+    if (n > 0) {
+      setCount(t, n - 1);
+      renderToday();
+      showToast('−1 БУРГЕР БЛЯДЬ НАЗАД');
+    }
+  });
+
+  document.getElementById('goal').addEventListener('change', (e) => {
+    const v = parseInt(e.target.value) || 1;
+    state.goal = Math.max(1, Math.min(20, v));
+    save();
+    renderToday();
+  });
+
+  const installBtn = document.getElementById('installBtn');
+  const installModal = document.getElementById('installModal');
+  if (window.navigator.standalone === true) installBtn.classList.add('hidden');
+  installBtn.addEventListener('click', () => installModal.classList.add('show'));
+  document.getElementById('modalClose').addEventListener('click', () => installModal.classList.remove('show'));
+  installModal.addEventListener('click', (e) => {
+    if (e.target === installModal) installModal.classList.remove('show');
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+});
+</script>
+</body>
+</html>
